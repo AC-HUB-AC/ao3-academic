@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AO3 Academic · 学术档案馆
 // @namespace    ao3-academic.userstyles
-// @version      1.24.15
+// @version      1.24.55
 // @description  AO3-inspired theme for Google Scholar and CNKI
 // @description:zh-CN 谷歌学术与中国知网的 AO3 风格主题
 // @author       AO3 Academic contributors
@@ -40,6 +40,8 @@ const detail = kns && /^\/kcms2?\/(?:article\/(?:abstract|detail)|detail)/i.test
 const cnkiResults = kns && !advanced && /^\/kns8s?\//i.test(location.pathname);
 const menuWidth = 280;
 
+if (cnkiResults) document.documentElement.classList.add('ao3-cn-results');
+
 GM_addStyle(`
   :root {
     --archive-mark: url("${archiveMark}");
@@ -61,6 +63,7 @@ GM_addStyle(`
     color: #2a2a2a !important;
     background: white !important;
   }
+  html.ao3-cn-results body :is(.pagerTitleCell,.countPageMark) {display: none !important}
 
   /* 首页标题 */
   #gs_hdr_hp_lgo, .searchmain .page-title > img[alt="CNKI"] {display: none !important}
@@ -72,7 +75,7 @@ GM_addStyle(`
     color: #900;
     letter-spacing: -.025em;
   }
-  #gs_hdr_hp_lgow::before {content: "Google Scholar"}
+  #gs_hdr_hp_lgow::before {content: "Google Scholar"; font-size: clamp(28px,5vw,42px); line-height: 1.4; white-space: nowrap}
   .searchmain .page-title:has(img[alt="CNKI"])::before {content: "中国知网 · CNKI"}
 
   #gs_ftr, #Recommendation, .searchmain .search-tab-content,
@@ -88,13 +91,13 @@ GM_addStyle(`
     background-color: transparent !important;
   }
   #gs_hdr:has(#gs_hdr_hp_lgow) :is(#gs_hdr_hpl,#gs_hdr_mnu) .gs_ico, #gs_ftr .gs_ico {filter: brightness(0) invert(1)}
-  #gs_hdr #gs_hdr_tsi, .searchmain .input-box, #gradetxt, .search-box .search-input:not(.ao3-managed *) {
+  .searchmain .input-box, .search-box .search-input:not(.ao3-managed *) {
     color: #222 !important;
     background: white !important;
     border-radius: 2px !important;
     box-shadow: inset 1px 1px 4px #888 !important;
   }
-  #gs_hdr #gs_hdr_tsb, .searchmain .input-box .search-btn {
+  .searchmain .input-box .search-btn {
     background: linear-gradient(#b11, #800) !important;
     border-color: #600 !important;
     border-radius: 2px !important;
@@ -251,9 +254,96 @@ GM_addStyle(`
     background: #eee !important; color: #222 !important; border-color: #bbb !important; box-shadow: none !important;
   }
   body.ao3-advanced .ao3-criteria {
-    width: 94% !important; max-width: 76em; margin: 1.3em auto !important; padding: 1.3em !important;
+    width: 94% !important; max-width: 1200px !important; margin: 1.3em auto !important; padding: 1.3em !important;
     box-sizing: border-box; background: #ddd !important; border: 2px solid #eee !important;
     box-shadow: inset 1px 1px 5px #aaa !important; color: #222 !important; font-size: 14px;
+  }
+  body.ao3-advanced .ao3-criteria :is(.content,.search-classify,.search-classify-content,.grade-search-content) {
+    width: 100% !important; min-width: 0 !important; max-width: none !important; height: auto !important;
+    box-sizing: border-box; margin: 0 !important; padding: 0 !important; background: none !important;
+  }
+  body.ao3-advanced .ao3-criteria .search-classify-menu {
+    display: flex !important; align-items: center; flex-wrap: wrap; gap: .4em; width: 100% !important;
+    height: auto !important; padding: 0 0 .8em !important; margin: 0 !important; list-style: none;
+  }
+  body.ao3-advanced .ao3-criteria .search-classify-menu > li {
+    float: none !important; width: auto !important; height: auto !important; line-height: 1.5 !important;
+    margin: 0 !important; padding: .5em .85em !important; border-radius: 3px !important;
+  }
+  body.ao3-advanced .ao3-criteria .search-classify-menu > .link {order: 1; margin-left: auto !important}
+  body.ao3-advanced .grade-search-content > div:has(> .search-mainbox) {
+    display: flex !important; align-items: stretch; gap: .8em; width: 100% !important; min-width: 0 !important;
+  }
+  body.ao3-advanced .ao3-criteria :is(.search-mainbox,.search-sidebar-b) {
+    width: auto !important; min-width: 0 !important; height: auto !important; float: none !important;
+    box-sizing: border-box; margin: 0 !important; background: white !important;
+    border: 1px solid #ccc !important; box-shadow: none !important;
+  }
+  body.ao3-advanced .ao3-criteria .search-mainbox {display: flex !important; flex: 1; align-items: flex-start}
+  body.ao3-advanced .ao3-criteria .search-sidebar-a {flex: none}
+  body.ao3-advanced .ao3-criteria .search-middle {
+    flex: 1; width: auto !important; min-width: 0 !important; height: auto !important;
+    box-sizing: border-box; padding: 1em !important; margin: 0 !important;
+  }
+  body.ao3-advanced .ao3-criteria .search-sidebar-b {flex: 0 0 24%; padding: .8em !important}
+  body.ao3-advanced .ao3-criteria .default-info {width: 100% !important; max-width: none !important; margin: 0 !important; color: #333 !important}
+  body.ao3-advanced .ao3-criteria .search-sidebar-a :is(.icon-arrow,.nav-content,.top-bar) {
+    background: #ddd !important; border-color: #aaa !important; color: #333 !important;
+  }
+  body.ao3-advanced .ao3-criteria .inputs-list {
+    width: 100% !important; max-width: none !important; min-width: 0 !important; height: auto !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+  }
+  body.ao3-advanced .ao3-criteria .inputs-list > dd:has(> .input-box) {
+    display: flex !important; align-items: center; gap: .5em; width: 100% !important; min-width: 0 !important;
+    height: auto !important; margin: 0 0 .6em !important; padding: 0 1.7em 0 0 !important; box-sizing: border-box;
+  }
+  body.ao3-advanced .ao3-criteria .inputs-list > dd > :is(.nological,.logical) {
+    flex: 0 0 4.5em; width: 4.5em !important; margin: 0 !important;
+  }
+  body.ao3-advanced .ao3-criteria .inputs-list .input-box {
+    display: flex !important; flex: 1; align-items: center; gap: .4em; width: auto !important; min-width: 0 !important;
+    height: auto !important; position: relative !important; padding: 0 !important; margin: 0 !important;
+    background: none !important; border: 0 !important; box-shadow: none !important; float: none !important;
+  }
+  body.ao3-advanced .ao3-criteria .input-box > input[type=text] {
+    flex: 1; position: static !important; float: none !important; width: auto !important; min-width: 0 !important;
+    height: 2.2em !important; margin: 0 !important; padding-inline: .6em !important;
+  }
+  body.ao3-advanced .ao3-criteria .sort {
+    position: relative !important; inset: auto !important; float: none !important; flex: none;
+    width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    background: transparent !important; border: 0 !important;
+  }
+  body.ao3-advanced .ao3-criteria .input-box > .reopt {width: 7em !important}
+  body.ao3-advanced .ao3-criteria .input-box > .special {width: 4.6em !important}
+  body.ao3-advanced .ao3-criteria .input-box > .simptrad {width: 6.2em !important}
+  body.ao3-advanced .ao3-criteria .sort-default {
+    display: flex !important; align-items: center; justify-content: space-between; gap: .4em; width: 100% !important; height: 2.2em !important;
+    box-sizing: border-box; margin: 0 !important; padding: 0 .5em !important; line-height: 1.4 !important;
+    color: #333 !important; border: 1px solid #aaa !important; border-radius: 3px !important;
+    background: linear-gradient(white,#eee) !important;
+  }
+  body.ao3-advanced .ao3-criteria .sort-default :is(span,em) {color: #333 !important}
+  body.ao3-advanced .ao3-criteria .sort-list.ao3-search-menu {
+    position: absolute !important; inset: 100% auto auto 0 !important; z-index: 60;
+    width: max-content !important; min-width: 100% !important; max-height: 60vh; overflow-y: auto;
+  }
+  body.ao3-advanced .ao3-criteria :is(.extend-indent-labels,.extend-row,.search-buttons) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .6em; width: 100% !important; box-sizing: border-box;
+    height: auto !important; margin: .8em 0 0 !important; padding: 0 !important;
+  }
+  body.ao3-advanced .ao3-criteria .extend {width: 100% !important; margin: .8em 0 !important; padding: 0 !important}
+  body.ao3-advanced .ao3-criteria :is(.tit-date-box,.tit-dropdown-box) {
+    display: flex; align-items: center; gap: .4em; width: auto !important; max-width: 100%;
+    height: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important;
+  }
+  body.ao3-advanced .ao3-criteria .publishdate {width: 8em !important}
+  body.ao3-advanced .ao3-criteria .search-buttons {justify-content: flex-end; border-top: 1px solid #bbb !important; padding-top: .8em !important}
+  body.ao3-advanced .ao3-criteria :is(.btn-reset,.btn-search) {
+    width: auto !important; min-width: 6em; height: auto !important; margin: 0 !important; padding: .4em .9em !important;
+    text-align: center; line-height: 1.4 !important; border: 1px solid #aaa !important; border-radius: 3px !important;
+    background: linear-gradient(white,#ddd) !important; color: #333 !important;
   }
   body.ao3-advanced .ao3-criteria :is(input[type=text],input[type=search],textarea,select) {
     background-color: #fff !important; color: #222 !important; border: 1px solid #aaa !important;
@@ -264,7 +354,6 @@ GM_addStyle(`
     border: 1px solid #aaa !important; border-radius: 3px !important; background: linear-gradient(white,#ddd) !important;
     color: #333 !important; box-shadow: 0 1px 1px #aaa;
   }
-  body.ao3-advanced :is(.search-btn,.btn-search,button[type=submit],input[type=submit],button:hover),
   body.ao3-advanced :is(.search-type,.search-tab,.resource-tabs,.search-classify) :is(.active,.cur,.on,.selected) {
     background: var(--archive-bar) !important; color: white !important; border-color: #700 !important;
   }
@@ -272,9 +361,13 @@ GM_addStyle(`
   body.ao3-advanced .ao3-criteria :is(a,label,legend) {color: #333 !important}
   body.ao3-advanced .ao3-criteria :is(a:hover,legend) {color: #900 !important}
   body.ao3-advanced .ao3-criteria legend {font: 20px var(--archive-title) !important}
-  body.ao3-advanced .ao3-adv-heading {width: 94%; max-width: 38em; margin: .8em auto; font: 28px/1.3 var(--archive-title); color: #333}
+  body.ao3-advanced .ao3-adv-heading {width: 94%; max-width: 1200px; margin: .8em auto; font: 28px/1.3 var(--archive-title); color: #333}
   body.ao3-advanced .ao3-criteria :is(input[type=text],input[type=search],select,button):not([class]) {
     min-height: 2em; margin: .25em; padding-inline: .4em; max-width: 100%;
+  }
+  @media (max-width: 1000px) {
+    body.ao3-advanced .grade-search-content > div:has(> .search-mainbox) {flex-direction: column}
+    body.ao3-advanced .ao3-criteria :is(.search-mainbox,.search-sidebar-b) {flex: none; width: 100% !important}
   }
   /* 详情页正文及元数据 */
   body .ao3-paper-frame, body .ao3-paper-column {
@@ -681,7 +774,7 @@ GM_addStyle(`
     display: flex !important; align-items: center; flex: 0 0 auto; width: auto !important;
     min-width: 0 !important; height: 62px !important; float: none !important; margin-left: auto !important;
   }
-  html.ao3-cn body .nxgpheader.ao3-nav > .nxgphome-l {width: 86px !important; margin-inline: 0 !important}
+  html.ao3-cn body .nxgpheader.ao3-nav > .nxgphome-l {width: 86px !important; padding: 0 !important; margin-inline: 0 !important}
   html.ao3-cn body .nxgpheader.ao3-nav > .nxgphome {
     display: flex !important; align-items: center; width: auto !important; height: 62px !important;
     margin: 0 !important; padding: 0 !important; background: none !important;
@@ -699,20 +792,27 @@ GM_addStyle(`
   .ao3-nav :is(a,button,li) {border-color: #aaa !important}
   .ao3-nav :is(a,button):not(:hover,:where(.ao3-menu *,.ao3-utility *,.ao3-notifications *)),
   .ao3-nav #headerBox :is(a,button):not(:hover,:where(.ao3-menu *,.ao3-utility *,.ao3-notifications *)) {color: #900 !important}
-  html.ao3-cn .ao3-nav .ao3-top-item {margin-inline: 0 !important; box-sizing: border-box !important; height: 62px !important}
+  html.ao3-cn .ao3-nav .ao3-top-item {flex: 0 0 auto; margin-inline: 0 !important; box-sizing: border-box !important; height: 62px !important}
   html.ao3-cn .ao3-nav :has(> .ao3-top-item) {column-gap: 0 !important}
   html.ao3-cn .ao3-nav :is(.ao3-top-links,ul:has(> li.ao3-top-item)) {
     display: flex !important; align-items: center; flex-wrap: nowrap !important;
     width: auto !important; padding-inline: 0 !important; margin-inline: 0 !important;
   }
-  html.ao3-cn .ao3-nav .ao3-top-item {flex: 0 0 auto}
   html.ao3-cn .ao3-nav .ao3-top-item > :is(a,span):not(.ao3-menu) {
     color: #900 !important; background: transparent !important; -webkit-text-fill-color: currentColor !important;
+  }
+  html.ao3-cn .ao3-nav .ao3-top-item > .nxgp-title {
+    display: flex !important; align-items: center; justify-content: center; text-align: center;
+    box-sizing: border-box; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important;
   }
   html.ao3-cn .ao3-nav .ao3-current {
     background: #eee !important; color: #900 !important; box-shadow: inset 0 -3px #900 !important;
   }
   html.ao3-cn .ao3-nav .ao3-current > :is(a,span) {color: #900 !important; background: transparent !important}
+  html.ao3-cn body .ao3-nav .ao3-top-item > :is(a,span)::after,
+  html.ao3-cn body .ao3-nav .ao3-top-item::after {content: none !important; display: none !important}
+  html.ao3-cn body .ao3-nav .ao3-top-item > :is(i,em,svg,.icon-cate,[class*="arrow" i]),
+  html.ao3-cn body .ao3-nav .ao3-top-item > :is(a,span) :is(i,em,svg,.icon-cate,[class*="arrow" i]) {display: none !important}
   html.ao3-cn .ao3-nav :is(.ao3-top-item,.ao3-trigger):is(:hover,:focus-within) {
     background: #ddd !important; color: #111 !important; box-shadow: none !important;
   }
@@ -781,51 +881,88 @@ GM_addStyle(`
   #gs_ab.ao3-bar .ao3-nav-links > li:is(:hover,:focus-within) > :is(a,button),
   body .ao3-page-nav a:is(:hover,:focus-visible,[aria-current]) {background: #ddd !important; color: #111 !important}
   #gs_ab.ao3-bar :is(#gs_ab_md,.gs_ico) {display: none !important}
-  #gs_ab.ao3-bar #gs_hdr_frm, body .ao3-native-search {
+  :is(#gs_ab.ao3-bar,#gs_hdr:has(#gs_hdr_hp_lgow)) #gs_hdr_frm, body .ao3-native-search {
     display: flex !important; align-items: center; justify-content: flex-end;
     position: relative !important; margin: 0 0 0 auto !important; height: auto !important; gap: 10px;
   }
-  #gs_ab.ao3-bar #gs_hdr_frm {
-    padding: 0 !important; width: min(100%,260px) !important; background: none !important; border: 0 !important;
+  :is(#gs_ab.ao3-bar,#gs_hdr:has(#gs_hdr_hp_lgow)) #gs_hdr_frm {
+    padding: 0 !important; background: none !important; border: 0 !important;
   }
-  #gs_ab #gs_hdr_frm > :has(#gs_hdr_tsi) {flex: 1; min-width: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important}
-  #gs_ab #gs_hdr_frm #gs_hdr_tsi, body .ao3-native-search .ao3-query {
+  #gs_ab.ao3-bar #gs_hdr_frm {width: min(100%,260px) !important}
+  #gs_hdr:has(#gs_hdr_hp_lgow) #gs_hdr_frm {width: min(100%,600px) !important; margin-inline: auto !important}
+  :is(#gs_ab,#gs_hdr) #gs_hdr_frm > :has(#gs_hdr_tsi), :is(#gs_ab,#gs_hdr) #gs_hdr_sb :is(.gs_hdr_sb_ctn,.gs_hdr_sb_ctrl) {
+    min-width: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+  }
+  :is(#gs_ab,#gs_hdr) #gs_hdr_frm > :has(#gs_hdr_tsi) {
+    display: flex !important; align-items: center; flex: 1; gap: 0; width: 100% !important;
+  }
+  #gs_hdr:has(#gs_hdr_hp_lgow) #gs_hdr_frm > #gs_hdr_sb {display: block !important}
+  :is(#gs_ab,#gs_hdr) #gs_hdr_sb .gs_hdr_sb_ctn {
+    display: flex !important; flex-flow: row nowrap !important; align-items: center; gap: 10px;
+    position: relative !important; inset: auto !important; flex: 1; float: none !important; width: auto !important;
+    border-radius: 0 !important; overflow: visible !important;
+  }
+  :is(#gs_ab,#gs_hdr) #gs_hdr_sb .gs_hdr_sb_ctrl {
+    display: flex !important; align-items: center; position: static !important; inset: auto !important;
+    flex: none; float: none !important; width: auto !important;
+  }
+  :is(#gs_ab,#gs_hdr) #gs_hdr_frm #gs_hdr_tsi, body .ao3-native-search .ao3-query {
     font: 14px/23px var(--archive-body) !important; background: linear-gradient(#fff,#e6e6e6) !important;
     color: #222 !important; height: 23px !important; padding: 0 12px !important;
     border: 0 !important; border-radius: 2em !important; box-sizing: border-box; box-shadow: none !important;
   }
-  #gs_ab #gs_hdr_frm #gs_hdr_tsi {
-    width: 100% !important; min-width: 0; border: 1px solid #aaa !important;
-    border-radius: 2px !important; background: white !important; box-shadow: inset 0 1px 3px #aaa !important;
+  :is(#gs_ab,#gs_hdr) #gs_hdr_frm #gs_hdr_tsi {
+    display: block !important; flex: 1 !important; width: auto !important; min-width: 0 !important;
+    min-height: 23px !important; max-height: 23px !important; resize: none !important;
+    white-space: nowrap !important; overflow: hidden !important;
   }
   body .ao3-native-search .ao3-query {width: 185px !important}
-  #gs_ab #gs_hdr_frm #gs_hdr_tsb, body .ao3-native-search :is(.ao3-search-submit,.ao3-search-action) {
+  :is(#gs_ab,#gs_hdr) #gs_hdr_frm #gs_hdr_tsb, body .ao3-native-search :is(.ao3-search-submit,.ao3-search-action) {
     height: 25px !important; line-height: 23px !important;
     background: linear-gradient(white,#ddd) !important; color: #333 !important;
     border: 1px solid #aaa !important; border-radius: 3px !important; cursor: pointer;
     box-sizing: border-box; white-space: nowrap; position: static !important; transform: none !important;
     float: none !important; margin: 0 !important;
   }
-  #gs_ab #gs_hdr_frm #gs_hdr_tsb {
-    background: linear-gradient(#b11,#800) !important; border: 1px solid #600 !important;
-    border-radius: 2px !important; color: white !important;
+  :is(#gs_ab,#gs_hdr) #gs_hdr_frm #gs_hdr_tsb {
+    display: inline-flex !important; align-items: center; justify-content: center; width: 65px !important;
+    flex: none; font-size: 0 !important; padding: 0 !important; text-indent: 0 !important;
   }
-  #gs_ab #gs_hdr_frm #gs_hdr_tsb {width: 65px !important; flex: none; font-size: 0 !important; padding: 0 !important; text-indent: 0 !important}
-  #gs_ab #gs_hdr_tsb > *, body .ao3-icon-submit > *, body .ao3-search-submit > :is(i,svg) {display: none !important}
-  #gs_ab #gs_hdr_tsb::after {content: "Search"; font: 14px/22px var(--archive-body); color: white}
+  :is(#gs_ab,#gs_hdr) #gs_hdr_tsb > *, body .ao3-icon-submit > *, body .ao3-search-submit > :is(i,svg) {display: none !important}
+  :is(#gs_ab,#gs_hdr) #gs_hdr_tsb::after {content: "Search"; font: 14px/22px var(--archive-body); color: #333}
   body .ao3-icon-submit::after {content: "搜索" !important; display: inline !important; position: static !important; font: 14px/23px var(--archive-body) !important; color: #333 !important}
   body .ao3-native-search :is(.ao3-search-submit,.ao3-search-action) {font: 14px/23px var(--archive-body) !important; padding: 0 10px !important; width: auto !important; min-width: 0 !important}
   body .ao3-native-search .ao3-search-submit {min-width: 65px !important; text-indent: 0 !important; opacity: 1 !important}
   body .ao3-native-search .ao3-icon-submit {font-size: 0 !important}
-  body .ao3-native-search .search-aux-btn-group {
-    display: flex !important; align-items: center !important; gap: .5em;
-    height: auto !important; margin: 0 !important; padding: 0 !important;
-  }
-  body .ao3-native-search .search-aux-btn-group .ai-btn {
+  body .ao3-native-search a:has(> .ai-btn) {
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
     position: static !important; transform: none !important; float: none !important;
-    box-sizing: border-box !important; height: 25px !important; min-height: 25px !important;
-    margin: 0 !important; vertical-align: middle !important;
+    box-sizing: border-box !important; width: auto !important; min-width: 0 !important;
+    height: 25px !important; min-height: 25px !important; margin: 0 !important; padding: 0 10px !important;
+    border: 1px solid #aaa !important; border-radius: 3px !important;
+    background: linear-gradient(white,#ddd) !important; box-shadow: 0 1px 1px #0002 !important;
+    color: #333 !important; -webkit-text-fill-color: #333 !important;
+    font: 14px/23px var(--archive-body) !important;
+    text-decoration: none !important; vertical-align: middle !important;
+  }
+  body .ao3-native-search a:has(> .ai-btn) .ai-btn {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    width: auto !important; min-width: 0 !important; height: 23px !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important;
+    box-shadow: none !important; color: #333 !important; -webkit-text-fill-color: #333 !important;
+    font: 14px/23px var(--archive-body) !important;
+  }
+  body .ao3-native-search a:has(> .ai-btn) .ai-btn::before {content: none !important; display: none !important}
+  body .ao3-native-search a:has(> .ai-btn) .ai-btn::after {
+    content: "问AI" !important; display: inline !important; position: static !important;
+    width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    background: transparent !important; color: #333 !important; -webkit-text-fill-color: #333 !important;
+    font: inherit !important; line-height: inherit !important; white-space: nowrap !important;
+  }
+  body .ao3-native-search a:has(> .ai-btn):is(:hover,:focus-visible) {
+    background: #ccc !important; color: #111 !important; -webkit-text-fill-color: #111 !important;
+    box-shadow: inset 1px 1px 4px #777 !important;
   }
   body .ao3-native-search {order: 1; flex: 0 1 auto; flex-wrap: wrap}
   body .ao3-result-nav > .search-box.ao3-native-search {
@@ -881,28 +1018,19 @@ GM_addStyle(`
   body .ao3-native-search .ao3-search-choice > :not(.ao3-search-menu) :is(a,span,button) {color: inherit !important}
   body .ao3-native-search .ao3-search-choice:not(.ao3-search-picked):is(:hover,:focus-visible,:has(:focus-visible)) {background: #ddd !important; color: #111 !important}
 
-  /* 文献分类位于红栏左侧，独立于检索表单。 */
+  /* 检索结果分类栏与搜索表单分离。 */
   body .ao3-categories {
     position: relative; z-index: 40; overflow: visible !important;
-    background: var(--archive-bar) !important; color: white !important; border-bottom: 1px solid #600 !important;
-    box-shadow: var(--archive-shadow) !important;
-  }
-  body .ao3-result-nav > .ao3-category-group {
-    order: 0; flex: 0 1 auto; max-width: 100%;
-    position: relative !important; inset: auto !important; transform: none !important; float: none !important;
-    height: auto !important; min-height: 0 !important;
-  }
-  body .ao3-result-nav :is(.ao3-category-group,.ao3-categories) {
-    background: none !important; box-shadow: none !important; border: 0 !important;
-    margin: 0 !important; padding: 0 !important; width: auto !important; min-width: 0 !important; height: auto !important; min-height: 0 !important;
+    width: 100% !important; background: transparent !important; color: #333 !important;
+    border: 0 !important; outline: 0 !important; box-shadow: none !important;
   }
   body .ao3-categories :is(ul,li,dt,dd,div,span,a,em,b,strong):not(.ao3-menu,.ao3-menu *) {
     background: transparent !important; color: inherit !important; text-shadow: none !important;
     border-color: transparent !important; border-image: none !important; box-shadow: none !important;
     font-size: 14px !important; line-height: 1.286 !important;
   }
-  body .ao3-categories :is(.ao3-category-list > :is(li,div,dd,a),.all-box > :is(a,div,ul,span),#more):is(:hover,:focus-within),
-  body .ao3-categories .ao3-category-list > :is(li,div,dd,a):is(.cur,.selected,.on,.active) {
+  body .ao3-categories .ao3-category-list > :is(li,div,dd,a):not(.is-bottom-list):is(:hover,:focus-within),
+  body .ao3-categories .ao3-category-list > :is(li,div,dd,a):not(.is-bottom-list):is(.cur,.selected,.on,.active) {
     background-color: #ddd !important; color: #111 !important; border-radius: 0 !important;
   }
   .ao3-categories :is(li,a,dt,dd,div)::before, .ao3-categories :is(li,a,dt,dd,div)::after {
@@ -913,49 +1041,106 @@ GM_addStyle(`
     display: flex !important; align-items: stretch !important; justify-content: flex-start !important; flex-wrap: wrap;
     width: auto !important; min-width: 0 !important; max-width: 100%; float: none !important;
     height: auto !important; min-height: 0 !important; position: static !important;
-    margin: 0 !important; padding: 0 0 0 2em !important; list-style: none !important;
+    margin: 0 !important; padding: 0 !important; list-style: none !important;
   }
   body .ao3-categories :is(div,section):has(.ao3-category-list) {
     width: auto !important; max-width: 100% !important; height: auto !important; min-height: 0 !important;
     position: relative !important; inset: auto !important; margin: 0 !important; padding: 0 !important;
   }
-  body .top-doctype.ao3-categories {display: flex !important; align-items: stretch}
-  body .top-doctype.ao3-categories .content {
-    display: flex !important; align-items: stretch; justify-content: flex-start !important; width: auto !important; height: auto !important;
-    min-width: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+  body .top-doctype.ao3-categories {
+    display: grid !important; grid-template-columns: repeat(11,minmax(0,1fr)); grid-template-rows: auto auto;
+    align-items: start !important; align-content: start !important; column-gap: 0 !important; row-gap: 0 !important;
+    width: 100% !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    padding: 0 !important; margin: 0 !important;
   }
-  body .top-doctype .doctype-menus.ao3-category-list {flex: 0 1 auto; width: auto !important; height: auto !important}
+  body .top-doctype.ao3-categories > .content {
+    display: grid !important; grid-column: 1 / -1; grid-row: 1 / -1;
+    grid-template-columns: subgrid; grid-template-rows: subgrid; gap: 0 !important;
+  }
+  body .top-doctype .doctype-menus.ao3-category-list {
+    display: grid !important; grid-column: 1 / -1; grid-row: 1 / -1;
+    grid-template-columns: subgrid; grid-template-rows: subgrid; gap: 0 !important;
+  }
+  body .top-doctype .doctype-menus.ao3-category-list::before {content: ""; display: block; grid-column: 1 / 3; grid-row: 1}
+  body .top-doctype .doctype-menus.ao3-category-list::after {content: none !important}
   body .top-doctype.ao3-categories .all-box {
-    display: flex !important; align-items: stretch; flex: none; width: auto !important; height: auto !important;
+    display: grid !important; grid-column: 1 / 3; grid-row: 1; grid-template-columns: subgrid; z-index: 1;
+    width: auto !important; height: auto !important;
     min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
   }
-  body .top-doctype.ao3-categories #more {
-    position: relative !important; inset: auto !important; float: none !important; flex: none;
-    width: auto !important; height: auto !important; margin: 0 !important; background-image: none !important;
+  body .top-doctype.ao3-categories .all-box > a.all {
+    grid-column: 1; grid-row: 1; width: 100% !important; box-sizing: border-box !important;
   }
-  body .top-doctype.ao3-categories #more::before {content: "更多 ▾"; position: static !important; color: inherit; background: none !important}
-  body .top-doctype.ao3-categories #more::after, body .top-doctype.ao3-categories #more > * {display: none !important}
+  body .top-doctype.ao3-categories .all-box > .switch-ChEn {
+    display: flex !important; flex-direction: column !important; align-items: center !important;
+    grid-column: 2; grid-row: 1; width: 100% !important;
+  }
+  body .top-doctype.ao3-categories #more {
+    display: none !important;
+  }
+  body .top-doctype.ao3-categories .is-bottom-list {
+    display: grid !important; grid-column: 2 / -1; grid-row: 2;
+    grid-template-columns: repeat(10,minmax(0,1fr)); gap: 0 !important;
+    align-items: stretch !important; align-content: start !important;
+    width: 100% !important; min-width: 0 !important; height: auto !important;
+    margin: 0 !important; padding: 0 !important; list-style: none !important;
+  }
+  body .ao3-result-categories :is(.content,.ao3-category-list) {
+    border: 0 !important; outline: 0 !important; box-shadow: none !important;
+  }
+  body .top-doctype.ao3-categories .is-bottom-list > li.is-bottom:is(.is-hide,.ao3-category-duplicate) {display: none !important}
   body .top-doctype.ao3-categories .all-box :is(div,ul,li,a,span):not(.ao3-menu,.ao3-menu *),
   body .top-doctype .doctype-menus.ao3-category-list > li :is(a,span,em,p,b):not(.ao3-menu *) {
     height: auto !important; min-height: 0 !important; line-height: 1.286 !important;
     margin-block: 0 !important; padding-block: 0 !important;
     background: transparent !important; color: inherit !important; border-radius: 0 !important;
   }
-  body .ao3-result-nav .ao3-category-list {padding-left: 0 !important}
-  body .ao3-result-nav .ao3-category-list > :is(li,div,dd,a) {
-    align-self: center !important; justify-content: center !important; padding-block: .15em !important;
+  body .ao3-result-categories .is-bottom-list > li.is-bottom > a {
+    display: flex !important; flex-direction: column !important; align-items: center !important;
+    position: static !important; float: none !important; width: auto !important; height: auto !important;
+    min-height: 0 !important; overflow: visible !important; padding: 0 !important;
+  }
+  body .ao3-result-categories .is-bottom-list > li.is-bottom > a > em {
+    display: block !important; position: static !important; float: none !important;
+    width: auto !important; height: auto !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important; line-height: 1.286 !important;
+    visibility: visible !important; opacity: 1 !important; overflow: visible !important;
+  }
+  html.ao3-cn-results body .ao3-categories :is(.ao3-category-list,.all-box) a > em:empty::before {content: "0" !important}
+  body .ao3-result-categories .ao3-category-list > :is(li,div,dd,a) {
+    align-self: flex-start !important; justify-content: flex-start !important; padding: .15em .6em !important;
+  }
+  body .ao3-result-categories .doctype-menus.ao3-category-list > li,
+  body .ao3-result-categories .is-bottom-list.ao3-category-list > li {
+    width: 100% !important; box-sizing: border-box !important; align-self: stretch !important;
   }
   body .ao3-categories :is([class*="swiper-button" i],[class*="slick-arrow" i],[class*="slide-arrow" i],[class*="prev" i],[class*="next" i]) {
     display: none !important;
   }
+  body .ao3-categories .btn-wrap {display: none !important}
   body .ao3-category-list > :is(li,div,dd,a),
-  body .top-doctype.ao3-categories :is(.all-box > :is(a,div,ul,span),#more) {
+  body .top-doctype.ao3-categories .all-box > :is(a,div,ul,span):not(.is-bottom-list) {
     display: flex !important; flex-direction: column; align-items: center; align-self: stretch !important; justify-content: flex-start !important;
     flex: none !important; width: auto !important; min-width: 0 !important; height: auto !important; min-height: 0 !important;
     position: relative !important; inset: auto !important; float: none !important;
     margin: 0 !important; padding: .4em .75em !important; white-space: nowrap;
   }
   body .ao3-category-list > :is(li,div,dd) > :is(a,span):not(.ao3-menu) {position: static !important; float: none !important; width: auto !important; height: auto !important; padding-inline: 0 !important}
+  @media (max-width: 760px) {
+    body .top-doctype.ao3-categories {grid-template-columns: repeat(5,minmax(0,1fr)) !important; grid-template-rows: auto auto}
+    body .top-doctype.ao3-categories .all-box > a.all {grid-column: 1; grid-row: 1}
+    body .top-doctype.ao3-categories .all-box > .switch-ChEn {grid-column: 2; grid-row: 1}
+    body .top-doctype .doctype-menus.ao3-category-list {
+      display: grid !important; grid-column: 1 / -1; grid-row: 2;
+      grid-template-columns: subgrid; grid-template-rows: auto;
+    }
+    body .top-doctype .doctype-menus.ao3-category-list::before {content: none}
+    body .top-doctype.ao3-categories .is-bottom-list {
+      grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+    }
+    body .ao3-result-categories .doctype-menus.ao3-category-list > li,
+    body .ao3-result-categories .is-bottom-list.ao3-category-list > li {width: auto !important}
+  }
 
   /* 知网下拉菜单共用尺寸、字体、灰底与行距。 */
   html.ao3-cn body :is(.ao3-trigger,.ao3-utility-trigger), #Recommendation .link-list > li {position: relative !important; overflow: visible !important}
@@ -1070,6 +1255,22 @@ GM_addStyle(`
   }
   .ao3-tools :is(a,span,li,button,div):not(.active,.cur,.on) {color: #333 !important}
   .ao3-tools :is(.active,.cur,.on), body .ao3-main .sort-list-box :is(.active,.cur,.on) {background-color: #900 !important; color: white !important}
+  body .toolbar .toolbar-col:has(> :is(#sortList,.sort-list-box)) {
+    display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: .5em;
+    box-sizing: border-box; width: 100% !important; height: auto !important; min-height: 38px !important;
+    overflow: visible !important;
+  }
+  body .toolbar .toolbar-col:has(> :where(#sortList,.sort-list-box)) > :is(.checkcount,#batchOpsBox,#sortList,.sort-list-box,.statistic,#DivDisplayMode) {
+    display: flex !important; align-items: center; flex: none !important; position: relative !important;
+    inset: auto !important; float: none !important; width: auto !important; height: auto !important; margin: 0 !important;
+  }
+  body .toolbar .toolbar-col > :is(#sortList,.sort-list-box) {
+    order: 1; margin-left: auto !important; gap: .4em; padding: 0 !important;
+    border: 0 !important; background: transparent !important;
+  }
+  body .toolbar .toolbar-col #orderList {display: flex !important; align-items: center; width: auto !important; margin: 0 !important; padding: 0 !important}
+  body .toolbar .toolbar-col > .statistic {order: 2}
+  body .toolbar .toolbar-col > #DivDisplayMode {order: 3}
 
   /* 筛选栏目：统一标题、折叠箭头和选项样式。 */
   .ao3-columns .ao3-filters .ao3-filter-title, #gs_bdy_sb #gs_bdy_sb_in button.ao3-expander {
@@ -1111,7 +1312,15 @@ GM_addStyle(`
   .ao3-filters dd :is(ul,ol):has(input[type=checkbox])::after {display: none !important; content: none !important}
   .ao3-filters li:has(input[type=checkbox]):hover :is(a,label,span)[title]::after {content: none !important}
 
-  @media (min-width: 1000px) {
+  #gs_bdy > #gs_rq_wrap, #gs_bdy > #gs_rq_wrap :is(.gs_ri,.gs_rs,.gs_rq_qa) {
+    box-sizing: border-box; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+  }
+  #gs_bdy > #gs_rq_wrap, #gs_bdy > #gs_rq_wrap .gs_ri {margin: 0 !important; padding: 0 !important; float: none !important}
+  #gs_bdy > #gs_rq_wrap .gs_rq_q {display: flex; align-items: center; gap: .5em}
+  #gs_bdy > #gs_rq_wrap .gs_rq_q > span[dir] {flex: 1; min-width: 0; white-space: normal !important; overflow-wrap: anywhere}
+  #gs_bdy > #gs_rq_wrap .gs_rq_ico {flex: none}
+
+  @media (min-width: 760px) {
     #gs_bdy:has(#gs_res_ccl_mid) {
       display: grid !important; grid-template-columns: minmax(0,1fr) 23%;
       gap: 2.5%; align-items: start; width: 96% !important; margin: 1em auto;
@@ -1119,6 +1328,9 @@ GM_addStyle(`
     #gs_bdy:has(#gs_res_ccl_mid) #gs_bdy_ccl {grid-area: 1/1; padding: 0 !important; min-width: 0}
     #gs_bdy #gs_res_ccl_mid, #gs_bdy #gs_res_ccl {width: auto !important; max-width: none !important}
     #gs_bdy:has(#gs_res_ccl_mid) #gs_bdy_sb {grid-area: 1/2; width: auto; display: block !important; padding: .5em 1em !important}
+    #gs_bdy:has(> #gs_rq_wrap) {grid-template-rows: max-content 1fr; row-gap: 1em}
+    #gs_bdy:has(> #gs_rq_wrap) #gs_bdy_ccl {grid-area: 1/1/3/2}
+    #gs_bdy > #gs_rq_wrap {grid-area: 2/2}
     html.ao3-cn body :is(div,main,section):has(.ao3-columns),
     .ao3-columns > .ao3-main :is(div,section):has(table.ao3-list) {
       width: 100% !important; max-width: none !important; min-width: 0 !important;
@@ -1288,16 +1500,29 @@ GM_addStyle(`
   }
   body .ao3-old-count,
   #gs_ab.ao3-bar:has(.ao3-nav-links > li) > :not(.ao3-nav-links,#gs_hdr_frm) {display: none !important}
+  body .ao3-result-categories {
+    width: 100% !important; box-sizing: border-box !important; margin: 0 0 .6em !important; padding: .3em .65em !important;
+    border: 1px solid #ccc !important; background: linear-gradient(#fafafa,#eee) !important;
+    color: #333 !important; box-shadow: none !important;
+  }
+  body #ModuleSearch > .ao3-result-categories {
+    width: 96% !important; margin: 0 2% .6em !important; height: auto !important; float: none !important;
+  }
+  body.ao3-advanced .top-doctype.ao3-result-categories {
+    width: 94% !important; max-width: 1200px !important; margin: 0 auto 1em !important; padding: .3em .65em !important;
+  }
   @media (min-width: 1000px) {
+    body #ModuleSearch > .ao3-result-categories {width: 72% !important}
+  }
+  @media (min-width: 760px) {
     body .ao3-columns, body .ao3-columns > .ao3-main {
       padding-top: 0 !important; margin-top: 0 !important; align-content: flex-start !important;
     }
-    body h2.ao3-results-title:has(+ .ao3-columns) {
+    body h2.ao3-results-title:has(+ :is(.ao3-columns,.ao3-result-categories)) {
       display: flex !important; flex-wrap: wrap; align-items: baseline; gap: .25em .7em;
       width: 96% !important; max-width: none !important; margin: .8em auto .6em !important; height: auto !important;
       position: relative !important; inset: auto !important; z-index: 1; min-width: 0;
     }
-    body h2.ao3-results-title .ao3-count {font: 14px/1.5 var(--archive-body) !important; color: #555 !important}
     body .ao3-main :is(.ao3-tools,.result-filters,.sort-list-box,.toolbar) {
       width: 100% !important; box-sizing: border-box !important; border: 1px solid #ccc !important;
     }
@@ -1308,13 +1533,13 @@ GM_addStyle(`
 
 
   /* AO3 作品列表，共用标题、摘要、日期和标记。 */
-  #gs_res_ccl_mid .gs_r.gs_or.ao3-card, .result-table-list tbody tr.ao3-card {
+  #gs_res_ccl_mid .gs_r.gs_or.ao3-card, .result-table-list tbody tr.ao3-card, body.ao3-advanced dd.ao3-card {
     display: flex; position: relative !important; box-sizing: border-box;
     padding: .429em .75em !important; margin: 0 0 .85em !important; border: 1px solid #ddd !important;
     background: white !important; box-shadow: none !important; color: #2a2a2a !important;
     font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
   }
-  #gs_res_ccl_mid .gs_r.gs_or.ao3-card {flex-direction: column}
+  #gs_res_ccl_mid .gs_r.gs_or.ao3-card, body.ao3-advanced dd.ao3-card {flex-direction: column}
   .result-table-list tbody tr.ao3-card {
     flex-wrap: wrap; align-items: center; justify-content: flex-end;
     gap: 0 .65em; height: auto !important; width: 100%; padding-top: 8px !important;
@@ -1353,6 +1578,51 @@ GM_addStyle(`
   }
   .ao3-card .gs_rs br {display: none}
 
+  /* 高级检索推荐文献 */
+  body.ao3-advanced #editor-recommd-wrap, body.ao3-advanced #editor-recommd-wrap > .content,
+  body.ao3-advanced #editor-recommd-wrap .editor-recommd-detail {
+    background: white !important; box-shadow: none !important;
+  }
+  body.ao3-advanced #editor-recommd-wrap::before, body.ao3-advanced #editor-recommd-wrap::after {background: none !important}
+  body.ao3-advanced #editor-recommd-wrap > .content {
+    display: flex !important; align-items: flex-start; gap: 1.2em;
+    width: 94% !important; max-width: 1200px !important; min-width: 0 !important;
+    box-sizing: border-box; margin: 0 auto !important; padding: 0 !important;
+  }
+  body.ao3-advanced #editor-recommd-wrap > .content > .editor-recommd-detail {
+    flex: 1; width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; float: none !important;
+  }
+  body.ao3-advanced #editor-recommd-wrap .detail-list {width: 100% !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important}
+  body.ao3-advanced .ao3-card .ao3-head :is(h6,.baseinfo) {
+    display: inline !important; font: inherit !important; margin: 0 !important; padding: 0 !important; color: #222 !important;
+  }
+  body.ao3-advanced .ao3-card .baseinfo > span {
+    width: auto !important; padding: 0 !important; border: 0 !important; float: none !important; margin-inline: 0 !important;
+  }
+  body.ao3-advanced .ao3-card .ao3-head :is(.ao3-title,.ao3-authors) a {color: #900 !important}
+  body.ao3-advanced .ao3-card .ao3-authors::before {content: " by "; color: #222}
+  body.ao3-advanced .ao3-card .ao3-source a {color: #222 !important; text-decoration: underline dotted !important}
+  body.ao3-advanced .ao3-card .ao3-date a {color: inherit !important; text-decoration: none !important}
+  body.ao3-advanced .ao3-card .ao3-summary {display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; -webkit-line-clamp: unset}
+  body.ao3-advanced .ao3-card .author-recommend {
+    background: #f5f5f5 !important; border: 1px solid #ddd !important; border-radius: 0 !important;
+    margin: .6em 0 !important; padding: .65em !important; box-sizing: border-box; color: #222 !important;
+  }
+  body.ao3-advanced .ao3-card :is(.author-header,.author-content) {
+    background: transparent !important; color: #333 !important; line-height: 1.5;
+  }
+  body.ao3-advanced .ao3-card .author-header {font-weight: bold; color: #900 !important}
+  body.ao3-advanced .ao3-card .opts, body.ao3-advanced .ao3-card .opts :is(.opts-count,.opts-btn) {
+    display: flex !important; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .65em;
+    width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; float: none !important;
+  }
+  body.ao3-advanced .ao3-card .opts {margin-top: .6em !important}
+  body.ao3-advanced .ao3-card .opts li {list-style: none; margin: 0 !important; padding: 0 !important; float: none !important}
+  body.ao3-advanced .ao3-card .opts a {color: #333 !important; text-decoration: underline}
+  @media (max-width: 760px) {
+    body.ao3-advanced #editor-recommd-wrap > .content {flex-direction: column; align-items: stretch}
+  }
+
   /* 谷歌学术原有链接与全文入口共用一行。 */
   #gs_res_ccl_mid .ao3-card :is(.gs_ri,.gs_rs,.ao3-actions) {
     width: 100% !important; max-width: none !important; min-width: 0 !important;
@@ -1368,8 +1638,7 @@ GM_addStyle(`
   #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm) :is(div,span):has(a,button,[role="button"]):not(.ao3-resource) {display: contents !important}
   #gs_res_ccl_mid .ao3-actions :is(.gs_or_mor,.ao3-more,br,a.ao3-duplicate),
   #gs_res_ccl_mid .ao3-actions > :is(span,div):empty:not([role]),
-  #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm) :is(span,div):empty:not(a *,button *,[role=button]),
-  #gs_res_ccl_mid .ao3-actions .ao3-labeled > * {display: none !important}
+  #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm) :is(span,div):empty:not(a *,button *,[role=button]) {display: none !important}
   #gs_res_ccl_mid .ao3-actions :is(a,button,.ao3-resource):not(.ao3-more,.gs_or_mor,.ao3-duplicate,.ao3-separator) {
     display: inline-flex !important; align-items: center; align-self: center !important; gap: .2em;
     position: static !important; float: none !important; transform: none !important;
@@ -1398,12 +1667,12 @@ GM_addStyle(`
     flex: 0 0 max-content !important; width: max-content !important; min-width: max-content !important;
     height: 21px !important; min-height: 0 !important;
     box-sizing: border-box !important; font: 14px/21px var(--archive-body) !important;
-    font-size: 14px !important; text-indent: 0 !important; visibility: visible !important; opacity: 1 !important;
+    text-indent: 0 !important; visibility: visible !important; opacity: 1 !important;
     text-decoration: none !important; text-decoration-style: solid !important; border: 0 !important;
   }
   #gs_res_ccl_mid .ao3-actions a.gs_or_aia.ao3-quick-read,
   #gs_res_ccl_mid .ao3-actions a.ao3-resource.ao3-pdf {
-    font: 14px/21px var(--archive-body) !important; font-size: 14px !important;
+    font: 14px/21px var(--archive-body) !important;
     overflow: visible !important; text-indent: 0 !important;
   }
   #gs_res_ccl_mid .ao3-actions :is(.ao3-quick-read,.ao3-pdf)::before,
@@ -1413,18 +1682,9 @@ GM_addStyle(`
     display: inline !important; visibility: visible !important; opacity: 1 !important;
     font: 14px/21px var(--archive-body) !important; color: inherit !important;
   }
-  #gs_res_ccl_mid .ao3-actions .ao3-labeled {
-    font-size: 0 !important; text-decoration: none !important; text-decoration-style: solid !important; border: 0 !important;
-  }
-  #gs_res_ccl_mid .ao3-actions .ao3-labeled::before {content: none !important}
-  #gs_res_ccl_mid .ao3-actions .ao3-labeled::after {
-    content: attr(data-ao3-label) !important; display: inline !important;
-    color: inherit !important; font: 14px/21px var(--archive-body) !important;
-    text-decoration: none !important; text-decoration-style: solid !important; border: 0 !important;
-  }
   #gs_res_ccl_mid .ao3-actions .ao3-separator,
   #gs_res_ccl_mid .ao3-actions :is(.gs_ggsd,.gs_ggsS,.gs_ggsW)::before,
-  #gs_res_ccl_mid .ao3-actions :is(.gs_ggsd,.gs_ggsS,.gs_ggsW):not(.ao3-labeled)::after {display: none !important; content: none !important}
+  #gs_res_ccl_mid .ao3-actions :is(.gs_ggsd,.gs_ggsS,.gs_ggsW)::after {display: none !important; content: none !important}
   #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm) :is(svg,img) {width: 1em !important; height: 1em !important; margin: 0 !important; position: static !important}
   #gs_res_ccl_mid .ao3-actions .ao3-quick-read {
     order: 9 !important; flex: 0 0 max-content !important; width: max-content !important;
@@ -1462,6 +1722,7 @@ GM_addStyle(`
   .ao3-list .ao3-tags span:hover {background: #eee}
   .ao3-list .ao3-info small {color: #666}
   .ao3-list tr.ao3-card > td:not(.ao3-head,.ao3-info) {font-size: 14px !important; white-space: nowrap !important}
+  .ao3-list tr.ao3-card > td.operat {margin-right: -.5em !important}
   .ao3-list .ao3-card > td:first-child {margin-right: auto}
   .ao3-list .ao3-card:has(input:checked) {outline: 1px solid #900}
   @media (max-width: 760px) {
@@ -1644,8 +1905,6 @@ function scholarActions(card) {
     link.classList.toggle('ao3-resource', !!resource || pdf);
     link.classList.toggle('ao3-pdf', !!pdf);
     if (quickRead) {
-      link.classList.remove('ao3-resource','ao3-pdf','ao3-labeled');
-      delete link.dataset.ao3Label;
       const label = link.matches('.gs_or_aia') && link.querySelector('.gs_nph');
       if (label) {
         label.textContent = '速读重点';
@@ -1654,8 +1913,6 @@ function scholarActions(card) {
         link.textContent = '速读重点';
       }
     } else if (pdf) {
-      link.classList.remove('ao3-labeled');
-      delete link.dataset.ao3Label;
       link.textContent = 'PDF下载';
     }
   }
@@ -1668,8 +1925,6 @@ function scholarActions(card) {
   if (extraLinks.length === 1) {
     const link = extraLinks[0];
     link.classList.add('ao3-quick-read');
-    link.classList.remove('ao3-labeled');
-    delete link.dataset.ao3Label;
     link.textContent = '速读重点';
   } else {
     extraLinks.forEach(link => link.classList.add('ao3-separator'));
@@ -1951,7 +2206,7 @@ function cnkiChrome(side) {
 }
 
 function cnkiCategories() {
-  const candidates = [...document.querySelectorAll('.ao3-categories'),
+  const candidates = [...document.querySelectorAll('.top-doctype,.ao3-categories'),
     ...document.querySelectorAll('.resource-tabs,.result-type,.search-classify,.search-type,[data-ao3~="ao3-dark"]')];
   for (const el of candidates) {
     if (el.closest('.ao3-nav,.ao3-filters,.ao3-menu') || el.matches('.search-box') ||
@@ -1963,11 +2218,20 @@ function cnkiCategories() {
       node.children.length >= 5 && [...node.children].some(item => item.textContent.trim().startsWith('学术期刊')) &&
       [...node.children].some(item => item.textContent.trim().startsWith('学位论文')));
     if (!list) continue;
+    const extraList = el.querySelector('.is-bottom-list');
+    if (advanced) el.classList.add('ao3-result-categories');
+    else if (el.closest('#ModuleSearch')) el.parentElement.classList.add('ao3-result-categories');
     el.classList.add('ao3-categories','ao3-managed');
     for (const old of [el, ...el.querySelectorAll('.ao3-category-list')]) {
       old.classList.toggle('ao3-category-list', old === list);
     }
     list.classList.add('ao3-category-list');
+    if (extraList && extraList !== list) {
+      const duplicateLaw = [...extraList.children].find(item =>
+        item.matches('li.is-bottom') && (item.querySelector('a[resource="LAW_STATUTE"]') || item.textContent.trim().startsWith('法律法规')));
+      duplicateLaw?.classList.add('ao3-category-duplicate');
+      extraList.classList.add('ao3-category-list');
+    }
     for (const line of el.querySelectorAll('i,span,div,b,em')) {
       if (line.offsetWidth <= 3 && line.offsetHeight > 20 && !line.textContent.trim()) line.classList.add('ao3-divider');
     }
@@ -2056,6 +2320,12 @@ function sortControl(side, scope) {
   }
 }
 
+function moveSortToolbar() {
+  const toolbar = document.querySelector('.toolbar .toolbar-col');
+  const sortList = document.querySelector('#sortList,.sort-list-box');
+  if (toolbar && sortList && !toolbar.contains(sortList) && !sortList.contains(toolbar)) toolbar.append(sortList);
+}
+
 function cnkiLayout(table) {
   // 不移动结果节点，避免破坏站点绑定的筛选事件。
   for (let main = table.closest('.ao3-main') || table; main && main !== document.body; main = main.parentElement) {
@@ -2084,7 +2354,8 @@ function cnkiLayout(table) {
   for (const el of area.querySelectorAll('[data-ao3~="ao3-dark"], .result-filters, .toolbar, .sort-list-box')) {
     if (!el.contains(table) && el.offsetWidth > 450 && el.offsetHeight <= 80) el.classList.add('ao3-tools','ao3-managed');
   }
-  sortControl(area.parentElement.querySelector('.ao3-filters'), area.querySelector('.ao3-tools') || area);
+  const sortList = document.querySelector('#sortList,.sort-list-box');
+  sortControl(area.parentElement.querySelector('.ao3-filters'), sortList || area.querySelector('.ao3-tools') || area);
 }
 
 function alignResults() {
@@ -2098,7 +2369,7 @@ function alignResults() {
   }
   const card = document.querySelector('.ao3-card');
   const panel = document.querySelector('.ao3-filters, #gs_bdy_sb');
-  if (!card || !panel || !matchMedia('(min-width:1000px)').matches) return;
+  if (!card || !panel || !matchMedia('(min-width:760px)').matches) return;
   const top = panel.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).marginTop);
   const gap = card.getBoundingClientRect().top - top;
   if (gap >= 0 && gap < 300) panel.style.setProperty('--ao3-gap', gap + 'px');
@@ -2133,7 +2404,8 @@ function resultHeading(scholar) {
     }
   }
   const text = (stats?.textContent.slice(0, 800) || '').replaceAll('，', ',');
-  const total = text.match(/([\d,]+)\s*(?:条结果|篇文献|results?\b)/i)?.[1];
+  const total = (scholar ? '' : document.querySelector('.pagerTitleCell em')?.textContent.trim().match(/[\d,，]+/)?.[0])
+    || text.match(/([\d,]+)\s*(?:条结果|篇文献|results?\b)/i)?.[1];
   const query = scholar ? params.get('q') : text.match(/(?:主题|篇名|关键词|全文|作者)[：:]\s*(.+?)(?=主题定制|检索历史|共找到|\n)/)?.[1]?.trim()
     || document.querySelector('#txt_search,.search-box input[type=text],.search-box textarea')?.value;
   const index = scholar ? Number(params.get('start')) + 1 : parseInt(cards[0].cells[0].textContent, 10) || 1;
@@ -2141,7 +2413,7 @@ function resultHeading(scholar) {
   const count = total ? Number(total.replaceAll(',', '')).toLocaleString('en-US') : '';
   const label = scholar
     ? index + ' - ' + end + (count ? ' of ' + (/约|about/i.test(text) ? '~' : '') + count : '') + ' Works' + (query ? ' in ' : '')
-    : '第 ' + index + '–' + end + ' 条' + (count ? ' · 共 ' + count + ' 条' : '');
+    : '第 ' + index + '–' + end + ' 条' + (count ? ' · 共 ' + count + ' 条结果' : '') + ' · ';
   let title = document.querySelector('.ao3-results-title');
   if (!title) {
     title = part('h2', 'ao3-results-title');
@@ -2149,14 +2421,17 @@ function resultHeading(scholar) {
     if (!scholar) title.translate = false;
   }
   const topic = query || (scholar ? '' : '检索结果');
-  if (title.textContent === (scholar ? label + topic : topic + ' ' + label)) return;
-  title.textContent = scholar ? label : '';
+  if (!scholar) {
+    const row = document.querySelector('#ModuleSearch .ao3-result-categories');
+    if (row && title.nextElementSibling !== row) row.before(title);
+  }
+  if (title.textContent === label + topic) return;
+  title.textContent = label;
   if (query) {
     const link = part('a', '', query);
     link.href = location.href;
     title.append(link);
   } else if (!scholar) title.append(topic);
-  if (!scholar) title.append(' ', part('span', 'ao3-count', label));
   return true;
 }
 
@@ -2186,9 +2461,9 @@ function resultNav(scholar) {
   cnkiHeader(search);
   const category = cnkiCategories();
   let searchGroup = search.closest('.ao3-native-search') || search;
-  // 保留完整检索控件容器，在独立红栏内安排分类和检索两部分。
+  // 保留完整检索控件容器，搜索表单单独放入红色导航栏。
   for (let parent = searchGroup.parentElement; parent.matches('.search-box-wrap,.search-main'); parent = parent.parentElement) {
-    if (parent.contains(category) || parent.querySelector('.ao3-nav,#headerBox,table.result-table-list')) break;
+    if ((category && parent.contains(category)) || parent.querySelector('.ao3-nav,#headerBox,table.result-table-list')) break;
     searchGroup = parent;
   }
   let bar = searchGroup.closest('.ao3-cn-search');
@@ -2197,13 +2472,6 @@ function resultNav(scholar) {
     searchGroup.before(bar);
     bar.append(searchGroup);
   }
-  if (category && category.parentElement !== bar) {
-    const former = category.parentElement;
-    bar.prepend(category);
-    if (former !== document.body && !former.contains(bar) && !former.textContent.trim() &&
-        !former.querySelector('input,button,a,table,form,iframe')) former.classList.add('ao3-vacated');
-  }
-  category?.classList.add('ao3-category-group');
   searchGroup.classList.add('ao3-native-search');
   searchGroup.querySelector('.input-box > .sort.reopt')?.classList.add('ao3-search-choice');
 
@@ -2419,8 +2687,36 @@ function advancedLayout() {
   if (!input || !criteria || criteria === document.body) return;
   document.body.classList.add('ao3-advanced');
   pageNav(criteria, cnkiHeader(criteria));
-  criteria.classList.add('ao3-criteria');
+  criteria.classList.add('ao3-criteria','ao3-managed');
   if (!document.querySelector('h1,.ao3-adv-heading')) criteria.before(part('h1','ao3-adv-heading','高级检索'));
+  for (const menu of criteria.querySelectorAll('.sort > .sort-list')) menu.classList.add('ao3-search-menu');
+  cnkiCategories();
+  for (const card of document.querySelectorAll('#editor-recommd-wrap .detail-list > dd:has(> h6 > a):has(> .baseinfo):not(.ao3-card)')) {
+    const title = card.querySelector(':scope > h6');
+    const info = card.querySelector(':scope > .baseinfo');
+    const author = info.querySelector('span:has(a[id="author"])');
+    const source = info.querySelector('span:has(a[id="journal"])');
+    const date = info.querySelector('span:has(.nopointer)');
+    const type = info.querySelector(':scope > em');
+    const counts = card.querySelector('.opts-count');
+    const citations = counts?.querySelector('li:first-child em')?.textContent.trim();
+    const head = part('div','ao3-head');
+    card.classList.add('ao3-card','ao3-managed');
+    title.classList.add('ao3-title');
+    author?.classList.add('ao3-authors');
+    source?.classList.add('ao3-source');
+    date?.classList.add('ao3-date');
+    title.before(head);
+    head.append(title,info);
+    heading(head, type?.textContent.trim() || '文献', '', author ? authors(author) : '',
+      citations, card.querySelector('.opts-btn .downloadlink') ? '下载入口' : '');
+    if (type && counts) {
+      const item = part('li','');
+      item.append(type);
+      counts.prepend(item);
+    }
+    card.querySelector(':scope > .abstract')?.classList.add('ao3-summary');
+  }
 }
 
 const paperParts = 'h1,.article-title,.doc-title,.paper-title,.row,.btns,#ChDivSummary,#abstract_text,.abstract-text,.abstract,.summary-text,[itemprop="abstract"],[itemprop="headline"]';
@@ -2780,6 +3076,7 @@ function watchCnkiPage() {
       navChanged ||= !!headerChanged(target, nodes);
       if (advanced) {
         nodes.forEach(recolor);
+        layoutChanged ||= nodes.some(node => matchesOrContains(node,'.top-doctype,.detail-list,.sort-list,dd:has(> h6 > a)'));
         continue;
       }
       if (target.closest('.ao3-facts,.ao3-paper-buttons,.ao3-page-nav,.ao3-node-bar')) continue;
@@ -2790,7 +3087,7 @@ function watchCnkiPage() {
       contentsChanged ||= nodes.some(node => matchesOrContains(node,'li,ul,ol'));
     }
     if (advanced) {
-      if (navChanged || !document.querySelector('.ao3-criteria')) advancedLayout();
+      if (navChanged || layoutChanged || !document.querySelector('.ao3-criteria')) advancedLayout();
     } else {
       if (layoutChanged) paperLayout();
       else {
@@ -2801,7 +3098,7 @@ function watchCnkiPage() {
       }
       updateKudos();
     }
-    if (navChanged) headerMenus();
+    if (navChanged || (advanced && layoutChanged)) headerMenus();
   }).observe(document.body, {childList:true, subtree:true});
 }
 
@@ -2850,11 +3147,15 @@ function watchResults(scholar) {
       const layoutChanged = table && (rows.length || !columns?.querySelector(':scope > .ao3-filters'));
       if (layoutChanged) cnkiLayout(table);
       if (layoutChanged || filtersChanged) cnkiChrome(document.querySelector('.ao3-filters'));
+      moveSortToolbar();
     } else {
       rows.forEach(scholarCard);
       if (document.querySelector('#gs_res_ccl_mid')) {
-        sortControl(document.querySelector('#gs_bdy_sb'), document.querySelector('#gs_bdy_sb_in'));
+        const filters = document.querySelector('#gs_bdy_sb');
+        sortControl(filters, document.querySelector('#gs_bdy_sb_in'));
         scholarFilters();
+        const labs = document.querySelector('#gs_rq_wrap');
+        if (filters && labs && labs.previousElementSibling !== filters) filters.after(labs);
       }
       resultNav(true);
       scholarFooter();
@@ -2886,7 +3187,8 @@ function watchResults(scholar) {
         nodes.forEach(recolor);
         navChanged ||= !!headerChanged(el,nodes) || !!el.closest(nativeNav) || nodes.some(node =>
           matchesOrContains(node,nativeNav) || (node.textContent.includes('学术期刊') && node.textContent.includes('学位论文')));
-        resultsChanged ||= !!el.closest('.ao3-columns,.result-table-list') || nodes.some(node => matchesOrContains(node,'.result-table-list'));
+        resultsChanged ||= !!el.closest('.ao3-columns,.result-table-list,.toolbar,.sort-list-box') ||
+          nodes.some(node => matchesOrContains(node,'.result-table-list,.toolbar,.sort-list-box'));
       }
     }
     if (navChanged || resultsChanged) update(navChanged,filtersChanged);
@@ -2908,10 +3210,13 @@ function siteIcon() {
       '<feComposite in2="SourceGraphic" operator="in"/></filter>';
     document.body.append(svg);
   }
+  for (const nativeIcon of document.head.querySelectorAll('link[rel~="icon" i]')) nativeIcon.remove();
   const icon = document.createElement('link');
   icon.rel = 'icon';
   icon.type = 'image/svg+xml';
-  icon.href = archiveMark.replace("viewBox='0 0 72 56'%3E", "viewBox='0 0 72 56'%3E%3Crect width='72' height='56' fill='white'/%3E");
+  icon.setAttribute('sizes', 'any');
+  icon.href = archiveMark.replace("viewBox='0 0 72 56'", "width='72' height='72' viewBox='0 -8 72 72'")
+    .replace("stroke-width='3'", "stroke-width='4.5'");
   document.head.append(icon);
 }
 function start() {
