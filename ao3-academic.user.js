@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         AO3 Academic · 学术档案馆
 // @namespace    ao3-academic.userstyles
-// @version      1.24.55
+// @version      2.0.0
 // @description  AO3-inspired theme for Google Scholar and CNKI
 // @description:zh-CN 谷歌学术与中国知网的 AO3 风格主题
-// @author       AO3 Academic contributors
+// @author       GitHub: AC-HUB-AC
 // @match        https://scholar.google.com/*
 // @match        https://scholar.google.com.hk/*
 // @match        https://scholar.google.com.tw/*
@@ -571,6 +571,8 @@ GM_addStyle(`
   body.ao3-detail .ao3-scan, body.ao3-detail .ao3-scan * {
     float: none !important; position: static !important; transform: none !important;
   }
+  body.ao3-detail span.stats-sprites:not(.dfr-num),
+  body.ao3-detail p.stats-item.download,
   body.ao3-detail .ao3-bottom-favorite {display: none !important}
   body.ao3-detail .ao3-kudos.ao3-action {
     cursor: pointer !important; position: relative !important; overflow: visible !important;
@@ -2780,6 +2782,15 @@ function paperActions(root) {
     action.dataset.ao3Label = name;
     if (!action.hasAttribute('aria-label')) action.setAttribute('aria-label', name);
     action.classList.add('ao3-action','ao3-text-action');
+    if (action.id === 'addfavtokpc' && !action.dataset.ao3CollectBound) {
+      const nativeCollect = action.querySelector('a[onclick*="AddFavToMyCnki"]');
+      if (nativeCollect) {
+        action.dataset.ao3CollectBound = 'true';
+        action.addEventListener('click', event => {
+          if (!nativeCollect.contains(event.target)) nativeCollect.click();
+        });
+      }
+    }
     const bar = action.parentElement.matches('li') ? action.parentElement.parentElement : action.parentElement;
     if (bar.querySelectorAll('[title],[aria-label],[data-title]').length >= 2 && !bar.querySelector('h1,.ao3-paper')) bar.classList.add('ao3-tool-row');
   }
@@ -2789,46 +2800,33 @@ function paperKudos() {
   const summary = document.querySelector('.ao3-summary-row');
   const reading = document.querySelector('.ao3-reading');
   if (!summary || !reading) return;
-  // 只查摘要之后、阅读按钮之前的同排小图标，排除页首工具栏和版权说明。
   const range = document.createRange();
   range.setStartAfter(summary);
   range.setEndBefore(reading);
   if (range.collapsed) return;
-  const root = range.commonAncestorContainer;
-  for (const row of root.querySelectorAll('ul,ol,li,div,span,p')) {
-    if (!range.intersectsNode(row) || row.childElementCount < 2 || row.contains(reading) || row.contains(summary) || summary.contains(row) || reading.contains(row)) continue;
-    const icons = [...row.children].filter(el => {
-      if (el.textContent.trim().length > 8 || el.matches('script,style,input,br')) return false;
-      const {width,height} = el.getBoundingClientRect();
-      return width >= 12 && width <= 80 && height >= 10 && height <= 48;
-    });
-    if (icons.length !== 2) continue;
-    const [like, star] = icons;
-    const a = like.getBoundingClientRect(), b = star.getBoundingClientRect();
-    if (Math.abs(a.top - b.top) > 6 || b.left <= a.left || b.left - a.left > 100) continue;
-    star.classList.add('ao3-bottom-favorite');
-    like.classList.add('ao3-kudos','ao3-action','ao3-text-action');
-    like.dataset.ao3Label = 'Kudos ♥';
-    like.setAttribute('aria-label','Kudos ♥');
-    reading.prepend(like);
-    const notice = part('div','ao3-kudos-notice');
-    notice.setAttribute('role','status');
-    notice.hidden = true;
-    let strip = reading;
-    while (strip.parentElement.matches('.ao3-reading-outer')) strip = strip.parentElement;
-    strip.after(notice);
-    const selected = '.active,.selected,.liked,.on,[title*="取消点赞"],[aria-pressed="true"]';
-    let pressed = like.matches(selected) || !!like.querySelector(selected);
+  const like = [...document.querySelectorAll('body.ao3-detail span.stats-sprites.dfr-num')]
+    .find(el => range.intersectsNode(el));
+  if (!like) return;
+  like.classList.add('ao3-kudos','ao3-action','ao3-text-action');
+  like.dataset.ao3Label = 'Kudos ♥';
+  like.setAttribute('aria-label','Kudos ♥');
+  reading.prepend(like);
+  const notice = part('div','ao3-kudos-notice');
+  notice.setAttribute('role','status');
+  notice.hidden = true;
+  let strip = reading;
+  while (strip.parentElement.matches('.ao3-reading-outer')) strip = strip.parentElement;
+  strip.after(notice);
+  const selected = '.active,.selected,.liked,.on,[title*="取消点赞"],[aria-pressed="true"]';
+  let pressed = like.matches(selected) || !!like.querySelector(selected);
+  like.setAttribute('aria-pressed', String(pressed));
+  like.addEventListener('click', () => {
+    pressed = !pressed;
     like.setAttribute('aria-pressed', String(pressed));
-    like.addEventListener('click', () => {
-      pressed = !pressed;
-      like.setAttribute('aria-pressed', String(pressed));
-      notice.classList.toggle('ao3-removed', !pressed);
-      notice.textContent = pressed ? 'Thank you for leaving kudos!' : 'You have removed your kudos.';
-      notice.hidden = false;
-    }, true);
-    break;
-  }
+    notice.classList.toggle('ao3-removed', !pressed);
+    notice.textContent = pressed ? 'Thank you for leaving kudos!' : 'You have removed your kudos.';
+    notice.hidden = false;
+  }, true);
 }
 
 function readingLayout() {
