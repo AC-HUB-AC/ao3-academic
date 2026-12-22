@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AO3 Academic · 学术档案馆
 // @namespace    ao3-academic.userstyles
-// @version      1.24.5
+// @version      1.24.15
 // @description  AO3-inspired theme for Google Scholar and CNKI
 // @description:zh-CN 谷歌学术与中国知网的 AO3 风格主题
 // @author       AO3 Academic contributors
@@ -754,7 +754,7 @@ GM_addStyle(`
     width: 100% !important; min-width: 0 !important; max-width: none !important; margin-inline: 0 !important; padding-inline: 0 !important;
     height: auto !important; min-height: 0 !important;
   }
-  body .ao3-result-nav {align-items: stretch !important}
+  body .ao3-result-nav {align-items: center !important}
   body.ao3-detail .ao3-node-bar {padding-left: 2.75em !important}
   body.ao3-detail .ao3-node-bar :not(:where(.ao3-native-search,.ao3-native-search *)) {
     color: white !important; font: inherit !important; text-align: left !important;
@@ -794,7 +794,10 @@ GM_addStyle(`
     color: #222 !important; height: 23px !important; padding: 0 12px !important;
     border: 0 !important; border-radius: 2em !important; box-sizing: border-box; box-shadow: none !important;
   }
-  #gs_ab #gs_hdr_frm #gs_hdr_tsi {width: 100% !important; min-width: 0}
+  #gs_ab #gs_hdr_frm #gs_hdr_tsi {
+    width: 100% !important; min-width: 0; border: 1px solid #aaa !important;
+    border-radius: 2px !important; background: white !important; box-shadow: inset 0 1px 3px #aaa !important;
+  }
   body .ao3-native-search .ao3-query {width: 185px !important}
   #gs_ab #gs_hdr_frm #gs_hdr_tsb, body .ao3-native-search :is(.ao3-search-submit,.ao3-search-action) {
     height: 25px !important; line-height: 23px !important;
@@ -803,13 +806,27 @@ GM_addStyle(`
     box-sizing: border-box; white-space: nowrap; position: static !important; transform: none !important;
     float: none !important; margin: 0 !important;
   }
+  #gs_ab #gs_hdr_frm #gs_hdr_tsb {
+    background: linear-gradient(#b11,#800) !important; border: 1px solid #600 !important;
+    border-radius: 2px !important; color: white !important;
+  }
   #gs_ab #gs_hdr_frm #gs_hdr_tsb {width: 65px !important; flex: none; font-size: 0 !important; padding: 0 !important; text-indent: 0 !important}
   #gs_ab #gs_hdr_tsb > *, body .ao3-icon-submit > *, body .ao3-search-submit > :is(i,svg) {display: none !important}
-  #gs_ab #gs_hdr_tsb::after {content: "Search"; font: 14px/22px var(--archive-body); color: #333}
+  #gs_ab #gs_hdr_tsb::after {content: "Search"; font: 14px/22px var(--archive-body); color: white}
   body .ao3-icon-submit::after {content: "搜索" !important; display: inline !important; position: static !important; font: 14px/23px var(--archive-body) !important; color: #333 !important}
   body .ao3-native-search :is(.ao3-search-submit,.ao3-search-action) {font: 14px/23px var(--archive-body) !important; padding: 0 10px !important; width: auto !important; min-width: 0 !important}
   body .ao3-native-search .ao3-search-submit {min-width: 65px !important; text-indent: 0 !important; opacity: 1 !important}
   body .ao3-native-search .ao3-icon-submit {font-size: 0 !important}
+  body .ao3-native-search .search-aux-btn-group {
+    display: flex !important; align-items: center !important; gap: .5em;
+    height: auto !important; margin: 0 !important; padding: 0 !important;
+  }
+  body .ao3-native-search .search-aux-btn-group .ai-btn {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    position: static !important; transform: none !important; float: none !important;
+    box-sizing: border-box !important; height: 25px !important; min-height: 25px !important;
+    margin: 0 !important; vertical-align: middle !important;
+  }
   body .ao3-native-search {order: 1; flex: 0 1 auto; flex-wrap: wrap}
   body .ao3-result-nav > .search-box.ao3-native-search {
     width: auto !important; max-width: 100% !important; flex: 0 1 auto !important;
@@ -925,6 +942,12 @@ GM_addStyle(`
     background: transparent !important; color: inherit !important; border-radius: 0 !important;
   }
   body .ao3-result-nav .ao3-category-list {padding-left: 0 !important}
+  body .ao3-result-nav .ao3-category-list > :is(li,div,dd,a) {
+    align-self: center !important; justify-content: center !important; padding-block: .15em !important;
+  }
+  body .ao3-categories :is([class*="swiper-button" i],[class*="slick-arrow" i],[class*="slide-arrow" i],[class*="prev" i],[class*="next" i]) {
+    display: none !important;
+  }
   body .ao3-category-list > :is(li,div,dd,a),
   body .top-doctype.ao3-categories :is(.all-box > :is(a,div,ul,span),#more) {
     display: flex !important; flex-direction: column; align-items: center; align-self: stretch !important; justify-content: flex-start !important;
@@ -1347,13 +1370,14 @@ GM_addStyle(`
   #gs_res_ccl_mid .ao3-actions > :is(span,div):empty:not([role]),
   #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm) :is(span,div):empty:not(a *,button *,[role=button]),
   #gs_res_ccl_mid .ao3-actions .ao3-labeled > * {display: none !important}
-  #gs_res_ccl_mid .ao3-actions :is(a,button,.ao3-resource):not(.ao3-more,.gs_or_mor,.ao3-duplicate) {
+  #gs_res_ccl_mid .ao3-actions :is(a,button,.ao3-resource):not(.ao3-more,.gs_or_mor,.ao3-duplicate,.ao3-separator) {
     display: inline-flex !important; align-items: center; align-self: center !important; gap: .2em;
     position: static !important; float: none !important; transform: none !important;
     width: auto !important; max-width: none !important; height: 21px !important; min-height: 0 !important;
     box-sizing: border-box !important; margin: 0 !important; padding: 0 !important;
     font: inherit !important; line-height: 21px !important; white-space: nowrap !important;
-    text-decoration: underline !important; vertical-align: middle !important;
+    text-decoration: underline !important; text-decoration-style: solid !important;
+    border-bottom: 0 !important; vertical-align: middle !important;
   }
   #gs_res_ccl_mid .ao3-actions :is(a,button,.ao3-resource):not(:hover) {color: #222 !important}
   #gs_res_ccl_mid .ao3-actions .ao3-resource {
@@ -1369,14 +1393,44 @@ GM_addStyle(`
   #gs_res_ccl_mid .ao3-actions .ao3-resource::after {margin-inline: 0 !important}
   #gs_res_ccl_mid .ao3-actions .ao3-pdf {order: 10}
   #gs_res_ccl_mid .ao3-actions .ao3-pdf:not(:hover) {color: #900 !important}
+  #gs_res_ccl_mid .ao3-actions :is(.ao3-quick-read,.ao3-pdf) {
+    display: inline-flex !important; align-items: center !important; align-self: center !important;
+    flex: 0 0 max-content !important; width: max-content !important; min-width: max-content !important;
+    height: 21px !important; min-height: 0 !important;
+    box-sizing: border-box !important; font: 14px/21px var(--archive-body) !important;
+    font-size: 14px !important; text-indent: 0 !important; visibility: visible !important; opacity: 1 !important;
+    text-decoration: none !important; text-decoration-style: solid !important; border: 0 !important;
+  }
+  #gs_res_ccl_mid .ao3-actions a.gs_or_aia.ao3-quick-read,
+  #gs_res_ccl_mid .ao3-actions a.ao3-resource.ao3-pdf {
+    font: 14px/21px var(--archive-body) !important; font-size: 14px !important;
+    overflow: visible !important; text-indent: 0 !important;
+  }
+  #gs_res_ccl_mid .ao3-actions :is(.ao3-quick-read,.ao3-pdf)::before,
+  #gs_res_ccl_mid .ao3-actions :is(.ao3-quick-read,.ao3-pdf)::after {display: none !important; content: none !important}
+  #gs_res_ccl_mid .ao3-actions .gs_or_aia.ao3-quick-read :is(svg,.gs_oph) {display: none !important}
+  #gs_res_ccl_mid .ao3-actions .gs_or_aia.ao3-quick-read .gs_nph {
+    display: inline !important; visibility: visible !important; opacity: 1 !important;
+    font: 14px/21px var(--archive-body) !important; color: inherit !important;
+  }
+  #gs_res_ccl_mid .ao3-actions .ao3-labeled {
+    font-size: 0 !important; text-decoration: none !important; text-decoration-style: solid !important; border: 0 !important;
+  }
+  #gs_res_ccl_mid .ao3-actions .ao3-labeled::before {content: none !important}
+  #gs_res_ccl_mid .ao3-actions .ao3-labeled::after {
+    content: attr(data-ao3-label) !important; display: inline !important;
+    color: inherit !important; font: 14px/21px var(--archive-body) !important;
+    text-decoration: none !important; text-decoration-style: solid !important; border: 0 !important;
+  }
+  #gs_res_ccl_mid .ao3-actions .ao3-separator,
+  #gs_res_ccl_mid .ao3-actions :is(.gs_ggsd,.gs_ggsS,.gs_ggsW)::before,
+  #gs_res_ccl_mid .ao3-actions :is(.gs_ggsd,.gs_ggsS,.gs_ggsW):not(.ao3-labeled)::after {display: none !important; content: none !important}
   #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm) :is(svg,img) {width: 1em !important; height: 1em !important; margin: 0 !important; position: static !important}
-  #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm,.gs_ggsd,.gs_ggsS,.gs_ggsW)::before,
-  #gs_res_ccl_mid .ao3-actions :is(.gs_ggs,.gs_or_ggsm,.gs_ggsd,.gs_ggsS,.gs_ggsW)::after,
-  #gs_res_ccl_mid .ao3-actions::before, #gs_res_ccl_mid .ao3-actions::after,
-  #gs_res_ccl_mid .ao3-actions .ao3-quick-read:not(.ao3-labeled)::after {content: none !important}
-  #gs_res_ccl_mid .ao3-actions .ao3-quick-read {order: 9 !important; width: fit-content !important; min-width: 0 !important; margin-left: -.3em !important}
+  #gs_res_ccl_mid .ao3-actions .ao3-quick-read {
+    order: 9 !important; flex: 0 0 max-content !important; width: max-content !important;
+    min-width: max-content !important; margin-left: -.3em !important;
+  }
   #gs_res_ccl_mid .ao3-actions .ao3-quick-read :is(.gs_ico,svg) {margin-left: 0 !important}
-  #gs_res_ccl_mid .ao3-actions .ao3-labeled::after {content: attr(data-ao3-label)}
 
   /* 知网保留表格单元格和原生操作。 */
   table.ao3-list, table.ao3-list > tbody {display: block !important; width: 100% !important}
@@ -1564,32 +1618,69 @@ function scholarActions(card) {
   for (const group of card.querySelectorAll('.gs_ggs, .gs_or_ggsm')) {
     if (!bar.contains(group)) bar.append(group);
   }
-  for (const link of bar.querySelectorAll('.gs_ggs :is(a,button,[role="button"]),.gs_or_ggsm :is(a,button,[role="button"])')) {
-    link.classList.add('ao3-resource');
-    const label = link.getAttribute('aria-label') || link.title;
-    if (label && !link.textContent.trim()) {
-      link.classList.add('ao3-labeled');
-      link.dataset.ao3Label = label;
+  for (const link of card.querySelectorAll('a,button,[role="button"]')) {
+    const text = link.textContent.trim();
+    const accessible = link.getAttribute('aria-label') || link.title || link.getAttribute('data-title') || '';
+    if (link.matches('.gs_or_ggsm_exp')) {
+      link.classList.add('ao3-separator');
+      continue;
     }
-    if (/\bPDF\b/i.test(link.textContent) || /\.pdf(?:[?#]|$)/i.test(link.href)) {
-      link.classList.add('ao3-pdf');
+    const pseudoOwner = link.closest('.gs_ggs,.gs_or_ggsm,.gs_ggsd,.gs_ggsS,.gs_ggsW');
+    const pseudoText = [link, pseudoOwner].filter((el, i, all) => el && all.indexOf(el) === i).flatMap(el =>
+      ['::before','::after'].map(pseudo => getComputedStyle(el,pseudo).content)
+        .filter(content => content && content !== 'none' && content !== 'normal')).join(' ');
+    const pseudoGlyph = pseudoText.replace(/["']/g,'').trim();
+    const className = typeof link.className === 'string' ? link.className : '';
+    const href = link.getAttribute('href') || '';
+    const hint = [text, accessible, className, href, pseudoText].join(' ');
+    const quickRead = link.matches('.gs_or_aia') || /速读重点|quick[\s_-]*read|reading[-_\s]*highlights?/i.test(hint);
+    const resource = quickRead ? null : link.closest('.gs_ggs,.gs_or_ggsm');
+    const pdf = !quickRead && (!!link.closest('.gs_ggs') || /\bPDF\b/i.test(text + ' ' + accessible) ||
+      /\bpdf\b/i.test(className + ' ' + pseudoText) || /\.pdf(?:[?#]|$)/i.test(href));
+    if (/^[\s=‐‑‒–—−·•.]+$/.test(text) || /^[=‐‑‒–—−·•.]+$/.test(pseudoGlyph)) link.classList.add('ao3-separator');
+    if (!quickRead && !resource && !pdf) continue;
+    if (!bar.contains(link)) bar.append(link);
+    link.classList.toggle('ao3-quick-read', quickRead);
+    link.classList.toggle('ao3-resource', !!resource || pdf);
+    link.classList.toggle('ao3-pdf', !!pdf);
+    if (quickRead) {
+      link.classList.remove('ao3-resource','ao3-pdf','ao3-labeled');
+      delete link.dataset.ao3Label;
+      const label = link.matches('.gs_or_aia') && link.querySelector('.gs_nph');
+      if (label) {
+        label.textContent = '速读重点';
+        link.querySelector('.gs_oph')?.remove();
+      } else {
+        link.textContent = '速读重点';
+      }
+    } else if (pdf) {
+      link.classList.remove('ao3-labeled');
+      delete link.dataset.ao3Label;
+      link.textContent = 'PDF下载';
     }
   }
-  for (const link of bar.querySelectorAll('a,button,[role=button]')) {
-    if (!/速读重点|Quick read/i.test(link.textContent || link.getAttribute('aria-label'))) continue;
+  const nativeAction = link => link.matches('.gs_or_sav,.gs_or_cit,.gs_or_cited,.gs_or_mor,.gs_or_nvi,.gs_nph') ||
+    /^(保存|引用|被引用次数[:：]?\s*[\d,]*|相关文章|所有\s*\d+\s*个版本|HTML\s*版|网页快照|Save|Cite|Cited by|Related articles|All\s+\d+\s+versions|HTML version|More|Hide)$/i.test(link.textContent.trim()) ||
+    /(?:[?&](?:cites|cluster)=|related:|cache:)/i.test(link.getAttribute('href') || '');
+  const extraLinks = [...bar.querySelectorAll('a,button,[role="button"]')].filter(link =>
+    !nativeAction(link) && !link.matches('.ao3-resource,.ao3-quick-read,.ao3-pdf,.ao3-separator') &&
+    link.textContent.trim() && !/^[\s=‐‑‒–—−·•.]+$/.test(link.textContent.trim()));
+  if (extraLinks.length === 1) {
+    const link = extraLinks[0];
     link.classList.add('ao3-quick-read');
-    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (/速读重点|Quick read/i.test(node.data) && node.data !== node.data.trimEnd()) node.data = node.data.trimEnd();
-    }
+    link.classList.remove('ao3-labeled');
+    delete link.dataset.ao3Label;
+    link.textContent = '速读重点';
+  } else {
+    extraLinks.forEach(link => link.classList.add('ao3-separator'));
   }
-  const resources = [...bar.querySelectorAll('a')].filter(a => /^\s*\[(PDF|HTML)\]/i.test(a.textContent));
-  for (const a of resources) {
-    const short = a.textContent.trim().match(/^\[(PDF|HTML)\]$/i);
-    const duplicate = resources.some(other => other !== a && (other.textContent.trim().length > a.textContent.trim().length ||
-      (other.textContent.trim() === a.textContent.trim() && resources.indexOf(other) < resources.indexOf(a))) &&
-      (other.href === a.href || (short && other.textContent.trim().startsWith(short[0]))));
-    a.classList.toggle('ao3-duplicate', duplicate);
+  const resources = [...bar.querySelectorAll('a.ao3-resource')].filter(a => a.href && !/^javascript:/i.test(a.href));
+  resources.forEach(link => link.classList.remove('ao3-duplicate'));
+  for (const link of resources) {
+    const copies = resources.filter(other => other.href === link.href);
+    if (copies.length < 2) continue;
+    const preferred = copies.find(other => /\[(PDF|HTML)\]/i.test(other.textContent)) || copies[0];
+    if (link !== preferred) link.classList.add('ao3-duplicate');
   }
 }
 
@@ -2781,7 +2872,8 @@ function watchResults(scholar) {
     for (const {target, addedNodes} of records) {
       const el = target.nodeType === 1 ? target : target.parentElement;
       if (!el) continue;
-      if (scholar && addedNodes.length && el.closest('.ao3-actions')) scholarActions(el.closest('.ao3-card'));
+      if (scholar && addedNodes.length && el.closest('.ao3-card') &&
+          [...addedNodes].some(node => matchesOrContains(node,'a,button,[role="button"]'))) scholarActions(el.closest('.ao3-card'));
       if (el.closest('.ao3-card,.ao3-results-title')) continue;
       const nodes = [...addedNodes].filter(node => node.isConnected);
       if (scholar) {
