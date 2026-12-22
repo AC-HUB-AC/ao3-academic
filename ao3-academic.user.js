@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AO3 Academic · 学术档案馆
 // @namespace    ao3-academic.userstyles
-// @version      2.0.0
+// @version      2.0.6
 // @description  AO3-inspired theme for Google Scholar and CNKI
 // @description:zh-CN 谷歌学术与中国知网的 AO3 风格主题
 // @author       GitHub: AC-HUB-AC
@@ -572,7 +572,7 @@ GM_addStyle(`
     float: none !important; position: static !important; transform: none !important;
   }
   body.ao3-detail span.stats-sprites:not(.dfr-num),
-  body.ao3-detail p.stats-item.download,
+  body.ao3-detail .stats-moudle,
   body.ao3-detail .ao3-bottom-favorite {display: none !important}
   body.ao3-detail .ao3-kudos.ao3-action {
     cursor: pointer !important; position: relative !important; overflow: visible !important;
@@ -587,11 +587,13 @@ GM_addStyle(`
   body.ao3-detail .ao3-kudos.ao3-action > :not(:first-child) {display: none !important}
   body.ao3-detail .ao3-kudos.ao3-action[aria-pressed=true]::after {color: #900 !important}
   body.ao3-detail .ao3-kudos-notice {
-    clear: both; box-sizing: border-box; width: 96%; margin: .45em auto 1em; padding: .25em;
+    display: block !important; position: static !important; clear: both !important;
+    box-sizing: border-box; width: 96% !important; margin: .45em auto 1em !important; padding: .25em;
     background: #d4e1ef !important; border: 1px solid #b9c9d9; border-radius: .25em;
     box-shadow: inset 1px 1px 3px #444; text-align: left !important;
     font: 14px/1.2 var(--archive-body) !important; color: #222 !important;
   }
+  body.ao3-detail .ao3-kudos-notice[hidden] {display: none !important}
   body.ao3-detail .ao3-kudos-notice.ao3-removed {
     background: #edd3d3 !important; border-color: #900; box-shadow: 1px 2px 3px #555;
   }
@@ -623,12 +625,14 @@ GM_addStyle(`
   body.ao3-detail .ao3-paper .ao3-summary-row :is(#ChDivSummary,#abstract_text,.abstract-text,.abstract-text-content,p,.text):not(.rowtit),
   body.ao3-detail .ao3-paper .ao3-summary-row > :is(div,p,span):not(.rowtit) {
     position: static !important; float: none !important; width: auto !important;
+    height: auto !important; max-height: none !important; overflow: visible !important;
     margin-inline: .75em !important; padding: 0 !important; font: inherit !important;
     color: #222 !important; text-indent: 0 !important;
   }
   body.ao3-detail .ao3-paper .ao3-summary-row :is(#ChDivSummary,#abstract_text,.abstract-text,.abstract-text-content,p,.text):not(.rowtit) {
     display: block !important; margin-block: 0 !important;
   }
+  body.ao3-detail :is(#ChDivSummaryMore,#ChDivSummaryReset) {display: none !important}
   @media(max-width: 760px) {
     body.ao3-detail .ao3-paper .ao3-summary-row {width: 96% !important}
   }
@@ -2814,9 +2818,7 @@ function paperKudos() {
   const notice = part('div','ao3-kudos-notice');
   notice.setAttribute('role','status');
   notice.hidden = true;
-  let strip = reading;
-  while (strip.parentElement.matches('.ao3-reading-outer')) strip = strip.parentElement;
-  strip.after(notice);
+  reading.after(notice);
   const selected = '.active,.selected,.liked,.on,[title*="取消点赞"],[aria-pressed="true"]';
   let pressed = like.matches(selected) || !!like.querySelector(selected);
   like.setAttribute('aria-pressed', String(pressed));
@@ -2982,6 +2984,16 @@ function paperLayout() {
   if (!summary && meta('citation_abstract')) {
     summary = part('div','abstract-text',meta('citation_abstract'));
     paper.append(summary);
+  }
+  const summaryMore = paper.querySelector('#ChDivSummaryMore');
+  if (summaryMore && !summaryMore.dataset.ao3Expanded) {
+    const collapsed = document.body.classList.contains('ao3-detail')
+      ? summaryMore.style.display !== 'none'
+      : getComputedStyle(summaryMore).display !== 'none';
+    if (collapsed) {
+      summaryMore.dataset.ao3Expanded = 'true';
+      summaryMore.click();
+    }
   }
   title.classList.add('ao3-paper-title');
   paper.classList.add('ao3-paper');
