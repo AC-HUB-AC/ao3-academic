@@ -15,14 +15,15 @@
 ![知网的检索框、检索方式与文献类型选项](cnki.png)
 
 ## 安装
-
+### 方法1
 1. 从 [Tampermonkey 官网](https://www.tampermonkey.net/index.php?locale=zh) 安装油猴扩展。Chrome / Edge 用户请在扩展详情中开启「允许用户脚本」。找不到该选项时，请参阅[官方权限说明](https://www.tampermonkey.net/faq.php?locale=zh&q=Q209)。
-2. 在 GitHub 打开 [ao3-academic.user.js](ao3-academic.user.js)，点击右上角的 **Raw**。
-3. 点击图中内容  
+2. 在 GitHub 打开 [ao3-academic.user.js](ao3-academic.user.js)，点击右上角的 **Raw**，即可安装。
+### 方法2
+1. 下载好油猴扩展后，点击图中内容  
 ![alt text](image-1.png)![alt text](image-2.png)
-4. 清空编辑器内容，然后把.js结尾的文件粘贴进去，再按下ctrl+s
+2. 清空编辑器内容，然后把.js结尾的文件粘贴进去，再按下ctrl+s
 ![alt text](image-3.png)
-5. 记得在“已安装脚本”栏目启用该脚本
+3. 记得在“已安装脚本”栏目启用该脚本
 
 ## 适用范围
 
